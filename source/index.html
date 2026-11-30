@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SANDBOX — run the bot in a box first</title>
+<meta name="description" content="Paste any GitHub bot repo. SANDBOX boots real Linux in your browser tab, hands the bot a fresh empty wallet, runs it and shows every place it tries to send it.">
+<meta property="og:title" content="SANDBOX — run the bot in a box first">
+<meta property="og:description" content="Real Linux in your tab. A fresh empty wallet as bait. Every connection the bot tries is caught.">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08080A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="config.js"></script>
+<style>
+  [hidden]{display:none!important}
+  html,body{background:#08080A;margin:0}
+  #intro{position:fixed;inset:0;z-index:100;background:#08080A;pointer-events:auto}
+  #intro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #intro .skip{position:absolute;right:20px;bottom:18px;font:500 12px/1 'JetBrains Mono',ui-monospace,monospace;color:#8A8A93;background:none;border:1px solid rgba(255,255,255,.14);padding:8px 10px;cursor:pointer;letter-spacing:.06em}
+  html.intro-on .page{opacity:0}
+</style>
+<script>
+  (function(){try{var s=sessionStorage.getItem('sb-intro'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!s&&!rm&&!/[?&]nointro/.test(location.search))document.documentElement.classList.add('intro-on')}catch(e){}})();
+</script>
+</head>
+<body>
+<div id="intro" hidden>
+  <svg id="intro-svg" aria-hidden="true"></svg>
+  <button class="skip" type="button">SKIP</button>
+</div>
+
+<div class="page">
+<header class="nav">
+  <a class="brand" href="#top" aria-label="SANDBOX home">
+    <svg class="mark" viewBox="0 0 1000 1000" aria-hidden="true"><g fill="#fff"><path transform="translate(308.18 712) scale(0.27344 -0.27344)" d="M704 -24C1108 -24 1339 154 1339 466C1339 704 1194 836 852 899L732 921C577 949 510 987 510 1058C510 1133 592 1186 709 1186C833 1186 916 1122 926 1018H1308C1298 1330 1073 1514 701 1514C339 1514 92 1321 92 1038C92 817 248 664 536 609L684 581C852 549 928 507 928 435C928 357 840 304 709 304C558 304 463 375 457 496H64C64 161 291 -24 704 -24Z"/><path d="M235 235H765V765H235Z M262 262V738H738V262Z" fill-rule="evenodd"/></g><rect x="690" y="290" width="40" height="40" fill="#FF3B4E"/></svg>
+    <span>SANDBOX</span>
+  </a>
+  <nav class="links">
+    <a href="#scan">Scan</a>
+    <a href="#wall">Wall</a>
+    <a href="#token">$SANDBOX</a>
+    <a id="nav-x" href="#" target="_blank" rel="noopener" hidden>X</a>
+    <a id="nav-pump" href="#" target="_blank" rel="noopener" hidden>pump.fun</a>
+  </nav>
+  <button id="ca-chip" class="ca-chip" type="button" hidden></button>
+</header>
+
+<main id="top">
+  <section class="hero" id="scan">
+    <div class="hero-copy">
+      <p class="kicker rv">Bot-repo scanner · runs in your tab</p>
+      <h1 class="rv">Run the bot<br>in a box first.</h1>
+      <p class="sub rv">Paste any GitHub bot repo. SANDBOX boots real Linux inside this tab, hands the bot a fresh empty wallet, runs it, and shows you every place it tries to send that wallet.</p>
+      <form id="scan-form" class="scan-form rv" autocomplete="off">
+        <label class="sr" for="repo">GitHub repo</label>
+        <input id="repo" name="repo" spellcheck="false" placeholder="github.com/owner/solana-sniper-bot" inputmode="url">
+        <button id="go" type="submit">Scan</button>
+      </form>
+      <p id="quota" class="quota rv"></p>
+    </div>
+
+    <div class="box" id="box">
+      <div class="box-light" aria-hidden="true"></div>
+      <ol class="rail" id="rail">
+        <li data-s="repo">Repo</li><li data-s="boot">Boot</li><li data-s="runtime">Runtime</li><li data-s="bait">Bait</li><li data-s="install">Install</li><li data-s="run">Run</li><li data-s="verdict">Verdict</li>
+      </ol>
+      <div class="box-status"><span id="status-dot" class="dot"></span><span id="status">idle</span><span id="clock" class="clock"></span></div>
+
+      <div class="idle" id="idle">
+        <dl>
+          <div><dt>kernel</dt><dd>Linux 7.3 compiled to WebAssembly · running in this tab</dd></div>
+          <div><dt>distro</dt><dd>Debian 13 (trixie)</dd></div>
+          <div><dt>network</dt><dd>sealed · only npm, PyPI and Debian packages come in</dd></div>
+          <div><dt>bait</dt><dd>a new empty Solana wallet every scan · keypair, seed phrase, Phantom / Solflare / Backpack files</dd></div>
+          <div><dt>runs</dt><dd>Node.js and Python bots · install scripts on · nothing ever sends a transaction</dd></div>
+        </dl>
+        <p id="support" class="support" hidden></p>
+      </div>
+
+      <div class="live" id="live" hidden>
+        <div class="pane term-pane"><h3>Terminal <span id="meta" class="pmeta"></span></h3><pre id="term" class="term" aria-live="off"></pre></div>
+        <div class="pane"><h3>Tried to reach <span id="net-n" class="pmeta"></span></h3><ul id="net" class="rows"></ul></div>
+        <div class="pane"><h3>Touched <span id="touch-n" class="pmeta"></span></h3><ul id="touch" class="rows"></ul></div>
+      </div>
+
+      <div class="verdict" id="verdict" hidden>
+        <div class="stamp" id="stamp"></div>
+        <p class="vline" id="vline"></p>
+        <ul class="findings" id="findings"></ul>
+        <div class="vact">
+          <a id="share" class="btn" target="_blank" rel="noopener">Post on X</a>
+          <button id="post-wall" class="btn ghost" type="button" hidden>Add to the wall</button>
+          <button id="again" class="btn ghost" type="button">Scan another</button>
+        </div>
+        <p class="fine" id="vfine"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2 class="rv">What happens in a scan</h2>
+    <ol class="steps">
+      <li class="rv"><b>01</b><h3>Real Linux, in your tab</h3><p>A Linux kernel compiled to WebAssembly boots Debian in about a second. The bot runs on your device, not on a server, and the box is thrown away after.</p></li>
+      <li class="rv"><b>02</b><h3>A wallet worth stealing</h3><p>Every scan makes a brand-new keypair and seed phrase with nothing in it, and plants them where stealers look: <code>~/.config/solana/id.json</code>, Phantom, Solflare, Backpack, Exodus, <code>.env</code>.</p></li>
+      <li class="rv"><b>03</b><h3>A sealed network</h3><p>Package downloads from npm, PyPI and Debian come in as plain files. Every other DNS lookup and connection is caught at the kernel, read, and never sent anywhere.</p></li>
+      <li class="rv"><b>04</b><h3>The verdict</h3><p>If any of the bait shows up in what the bot tries to send, it's a stealer, with the exact host and payload. Real RPC reads work; transactions are never sent.</p></li>
+    </ol>
+  </section>
+
+  <section class="wall" id="wall">
+    <div class="wall-head rv"><h2>The wall</h2><p>Repos a SANDBOX scan caught sending the bait somewhere. Every row can be re-run by anyone, from this page.</p></div>
+    <div class="wall-list" id="wall-list" aria-busy="true">
+      <div class="sk"></div><div class="sk"></div><div class="sk"></div>
+    </div>
+  </section>
+
+  <section class="token" id="token">
+    <div class="tok rv">
+      <h2>$SANDBOX</h2>
+      <p class="tline"><b>3</b> free scans a day in this browser. Hold <b>1,000,000 $SANDBOX</b> for unlimited.</p>
+      <form id="hold-form" class="hold-form" autocomplete="off">
+        <label class="sr" for="wallet">Your wallet address</label>
+        <input id="wallet" spellcheck="false" placeholder="Your Solana wallet address">
+        <button type="submit">Check</button>
+      </form>
+      <p id="hold-msg" class="hold-msg"></p>
+      <div class="tok-links"><a id="buy" class="btn" target="_blank" rel="noopener" hidden>Buy on pump.fun</a><a id="chart" class="btn ghost" target="_blank" rel="noopener" hidden>Chart</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Built on <a href="https://github.com/pithings/unkernel" target="_blank" rel="noopener">unkernel</a> (Linux on WebAssembly), Debian, Node.js and Python. SANDBOX shows what a repo did in one run; a clean run is not a guarantee. Never paste a real key into any bot you haven't read.</p>
+  <p class="flinks"><a id="f-x" href="#" target="_blank" rel="noopener" hidden>X</a><a id="f-pump" href="#" target="_blank" rel="noopener" hidden>pump.fun</a></p>
+</footer>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

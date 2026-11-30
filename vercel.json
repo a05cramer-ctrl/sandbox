@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/gh/:owner/:repo/tar.gz/:ref*", "destination": "https://codeload.github.com/:owner/:repo/tar.gz/:ref*" },
+    { "source": "/deb/:path*", "destination": "https://deb.debian.org/:path*" }
+  ],
+  "headers": [
+    { "source": "/debian.erofs", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, immutable" }] },
+    { "source": "/unkernel.wasm", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+  ]
+}
