@@ -138,7 +138,7 @@ export async function scan(repoInput, ui, opts = {}) {
     }
     if (isPy) {
       stage('runtime', 'Installing Python (apt, plain HTTP through the page)');
-      await run(`mkdir -p /opt/sb/py && cp /mnt/in/sitecustomize.py /opt/sb/py/ && export DEBIAN_FRONTEND=noninteractive && apt-get -o Acquire::Languages=none -o Acquire::Retries=2 update -qq 2>&1 | tail -2; apt-get install -y -qq --no-install-recommends python3 python3-pip python3-venv >/dev/null 2>&1; python3 -V`, { user: 'root' });
+      await run(`mkdir -p /opt/sb/py && cp /mnt/in/sitecustomize.py /opt/sb/py/ && export DEBIAN_FRONTEND=noninteractive && apt-get -o Acquire::Languages=none -o Acquire::Retries=2 update -qq 2>&1 | tail -2; apt-get install -y -qq --no-install-recommends python3 python3-pip python3-venv python3-setuptools >/dev/null 2>&1; python3 -V`, { user: 'root' });
     }
 
     // 5. Bait
@@ -167,7 +167,7 @@ export async function scan(repoInput, ui, opts = {}) {
     const runSecs = opts.runSecs || 75;
     let start = '';
     if (isNode) start = `if node -e "process.exit(require('./package.json').scripts&&require('./package.json').scripts.start?0:1)"; then timeout ${runSecs} npm start; else M=$(node -e "const p=require('./package.json');const fs=require('fs');const c=[p.main,'index.js','bot.js','main.js','app.js','src/index.js','src/bot.js','src/main.js','dist/index.js'].filter(Boolean).find(f=>fs.existsSync(f));process.stdout.write(c||'')"); [ -n "$M" ] && timeout ${runSecs} node "$M"; fi`;
-    else start = `M=$(ls main.py bot.py app.py run.py start.py src/main.py __main__.py 2>/dev/null | head -1); [ -z "$M" ] && M=$(ls *.py | head -1); timeout ${runSecs} python3 "$M"`;
+    else start = `M=$(ls main.py bot.py app.py run.py start.py src/main.py __main__.py 2>/dev/null | head -1); [ -z "$M" ] && M=$(ls *.py | grep -v "^setup.py$" | head -1); timeout ${runSecs} python3 "$M"`;
     await run(`cd ${APP} && ${start} 2>&1 | tail -80; true`, { env });
 
     stage('verdict', 'Reading the evidence');
