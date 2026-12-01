@@ -1,1 +1,1 @@
-window.SANDBOX_CFG = { NAME: "SANDBOX", TICKER: "SANDBOX", CA: "", CHAIN: "solana", PAD: "pump.fun", PAIR: "", X: "", BUY: "", CHART: "", HOLD: 1000000, FREE: 3 };
+window.SANDBOX_CFG = { NAME: "SANDBOX", TICKER: "SANDBOX", CA: "AYJTBHDtpostNrsTpsH42RnkbXzwjj7aoRzvwNLjpump", CHAIN: "solana", PAD: "pump.fun", PAIR: "", X: "https://x.com/usesandboxsol", BUY: "https://pump.fun/coin/AYJTBHDtpostNrsTpsH42RnkbXzwjj7aoRzvwNLjpump", CHART: "", HOLD: 1000000, FREE: 3 };
