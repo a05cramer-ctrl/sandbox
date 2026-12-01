@@ -90,6 +90,17 @@ export function makeTrap(report, special = {}) {
 }
 
 // Plain-HTTP routes the guest may use. Everything else goes to the trap.
+// Re-wrap every upstream response: the browser hands back decompressed bodies while the
+// upstream Content-Length is the compressed size, which truncates files in the guest.
+const clean = (base) => async (req) => {
+  const u = new URL(req.url);
+  const h = {}; const acc = req.headers.get('accept'); if (acc) h.Accept = acc; const rg = req.headers.get('range'); if (rg) h.Range = rg;
+  const r = await fetch(base + u.pathname + u.search, { headers: h });
+  const b = await r.arrayBuffer();
+  const out = { 'content-type': r.headers.get('content-type') || 'application/octet-stream' };
+  const cr = r.headers.get('content-range'); if (cr) out['content-range'] = cr;
+  return new Response(b, { status: r.status, headers: out });
+};
 export function makeNet(report, { origin, rpcHandler }) {
   const pypi = async (req) => {
     const u = new URL(req.url);
@@ -99,14 +110,14 @@ export function makeNet(report, { origin, rpcHandler }) {
       const t = (await r.text()).replaceAll('https://files.pythonhosted.org', 'http://files.pythonhosted.org');
       return new Response(t, { status: r.status, headers: { 'content-type': type } });
     }
-    return r;
+    return new Response(await r.arrayBuffer(), { status: r.status, headers: { 'content-type': type || 'application/octet-stream' } });
   };
   const routes = {
-    'registry.npmjs.org': 'https://registry.npmjs.org',
-    'registry.yarnpkg.com': 'https://registry.npmjs.org',
+    'registry.npmjs.org': clean('https://registry.npmjs.org'),
+    'registry.yarnpkg.com': clean('https://registry.npmjs.org'),
     'pypi.org': pypi,
-    'files.pythonhosted.org': 'https://files.pythonhosted.org',
-    'deb.debian.org': origin + '/deb',
+    'files.pythonhosted.org': clean('https://files.pythonhosted.org'),
+    'deb.debian.org': clean(origin + '/deb'),
   };
   return fetchRoutes(makeTrap(report, { 'rpc.sandbox': rpcHandler }), routes, { log: () => {} });
 }

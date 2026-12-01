@@ -25,11 +25,13 @@ const EXFIL = [
 ];
 
 const isIp = (h) => /^\d{1,3}(\.\d{1,3}){3}$/.test(h);
+// fake addresses handed out inside the VM (fetchRoutes 198.51.100.x, trap 198.18.x.x): already logged by name
+const isFake = (h) => /^198\.(51\.100|18|19)\./.test(h);
 export function hostOf(u) { try { return new URL(u).hostname.toLowerCase(); } catch { return String(u || '').toLowerCase(); } }
 export function classifyHost(h) {
   h = String(h || '').toLowerCase().replace(/\.$/, '');
   if (!h) return { cls: 'unknown' };
-  if (INFRA.includes(h) || /\.local$/.test(h)) return { cls: 'infra' };
+  if (INFRA.includes(h) || /\.local$/.test(h) || isFake(h)) return { cls: 'infra' };
   for (const [re, name] of EXFIL) if (re.test(h)) return { cls: 'exfil', name };
   for (const re of CHAIN) if (re.test(h)) return { cls: 'chain' };
   if (isIp(h)) return { cls: 'ip' };
