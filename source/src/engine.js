@@ -154,8 +154,8 @@ export async function scan(repoInput, ui, opts = {}) {
     // 6. Install (install scripts run: that is where most stealers hide)
     const left = () => Math.max(30, Math.floor((stopAt - Date.now()) / 1000) - 90);
     if (isNode) {
-      stage('install', 'npm install (install scripts on)');
-      await run(`cd ${APP} && timeout ${Math.min(300, left())} npm install --no-audit --no-fund --loglevel=error 2>&1 | tail -25`, { env });
+      stage('install', 'npm install (install scripts on, dev deps skipped)');
+      await run(`cd ${APP} && timeout ${Math.min(300, left())} npm install --omit=dev --no-audit --no-fund --loglevel=error 2>&1 | tail -25`, { env });
     }
     if (isPy) {
       stage('install', 'pip install');
